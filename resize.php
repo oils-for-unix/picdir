@@ -130,7 +130,9 @@ if (!file_exists($resized_path)) {
   error_log("resized path = $resized_path");
 
   // need a temp path in case two requests are resizing the same file
-  $tmp_path = tempnam(".", "resized");
+  // ... and in $RESIZED_DIR, not ".": the code may be read-only, and the
+  // rename stays within one filesystem
+  $tmp_path = tempnam($RESIZED_DIR, "resized");
   $f = fopen($tmp_path, "w");
   // error_log("f = $f");
   imagejpeg($resized, $f, 90);

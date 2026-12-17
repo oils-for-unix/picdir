@@ -8,10 +8,34 @@ It's a useful tool for self-hosted blogs and documentation.
 
 ## Configuration
 
-- If the file `password` exists, it should contain a password hashed with PHP's
-  `password_hash()`.  The app will require a password to upload a picture.
-- Because of the way `router.php` and `.htaccess` work, it should be hosted at
-  `https://www.example.com/picdir/`.
+Environment variables (read in `lib.php`; under php-fpm, set them in the
+pool with `env[NAME] = value`, since php-fpm clears the environment):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PICDIR_UPLOAD_DIR` | `uploads` | where uploads are saved |
+| `PICDIR_RESIZED_DIR` | `resized` | where resized images are cached; resize.php also makes its temp files here |
+| `PICDIR_PASSWORD_FILE` | `password` | the upload password's hash (see below) |
+
+- `PICDIR_UPLOAD_DIR` and `PICDIR_RESIZED_DIR` are **relative paths**:
+  they're also URL paths (`resize` redirects to `resized/...`), so the web
+  server must serve both dirs at those paths, next to the code.  Both must
+  be writable by PHP.  The code itself can be read-only.
+- `resized/` is a cache: it can be deleted, and is recomputed from
+  `uploads/`.  Only `uploads/` and the password file need backing up.
+- If the password file exists, it should contain a password hashed with
+  PHP's `password_hash()` (`./run.sh hash-password PASS FILE`).  The app
+  will require that password to upload a picture.  Keep it outside the
+  served dirs: `PICDIR_PASSWORD_FILE` can point anywhere.
+- The upload size limit is PHP's: `upload_max_filesize` and
+  `post_max_size` (and the web server's request body limit, if it has
+  one).
+- Needs PHP's GD and EXIF extensions (Debian: `php-gd`; EXIF is in
+  `php-common`).
+- Because of the way `router.php` and `.htaccess` work, under Apache it
+  should be hosted at `https://www.example.com/picdir/`.  `router.php` also
+  works at `/`, if the web server sends paths without a file to it (Caddy:
+  `php_fastcgi` with `try_files {path} {path}/index.php router.php`).
 
 ## Files
 

@@ -13,8 +13,15 @@ if ($RESIZED_DIR === false) {
   $RESIZED_DIR = 'resized';
 }
 
+// The password hash: 'password' in the working directory, or
+// $PICDIR_PASSWORD_FILE (outside the code, which may be read-only).
+$PASSWORD_FILE = getenv('PICDIR_PASSWORD_FILE');
+if ($PASSWORD_FILE === false) {
+  $PASSWORD_FILE = 'password';
+}
+
 // $HASHED_PASSWORD may be false.  Suppress error.log warning.
-$HASHED_PASSWORD = @file_get_contents('password');
+$HASHED_PASSWORD = @file_get_contents($PASSWORD_FILE);
 
 // TODO: Password here to avoid DoS with disk space, or do it on the server
 // level?
